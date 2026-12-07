@@ -60,7 +60,7 @@ void main() {
     final subscription = client.events.listen(events.add);
     final capabilities = await client.connect(
       SensorEndpoint(host: '127.0.0.1', port: server.port, token: 'a' * 16),
-    );
+    ).timeout(const Duration(seconds: 5));
 
     expect(capabilities.interfaceName, 'wlan1');
     expect(capabilities.monitor, isTrue);
@@ -71,7 +71,9 @@ void main() {
     await _settle();
     expect(events.whereType<SensorFrameEvent>(), hasLength(1));
 
-    await client.inject(frameHex: '4000 0000 ffff ffff ffff', count: 2, channel: 6);
+    await client
+        .inject(frameHex: '4000 0000 ffff ffff ffff', count: 2, channel: 6)
+        .timeout(const Duration(seconds: 5));
     await _settle();
     final inject = received.lastWhere((message) => message['type'] == 'inject');
     expect(inject['frame'], '40000000ffffffffffff');
@@ -79,12 +81,12 @@ void main() {
     expect(inject['channel'], 6);
     expect(events.whereType<SensorInjectEvent>(), hasLength(1));
 
-    await client.disconnect();
-    await subscription.cancel();
+    await client.disconnect().timeout(const Duration(seconds: 5));
+    await subscription.cancel().timeout(const Duration(seconds: 5));
     client.dispose();
-    await serverDone.future;
-    await serverSubscription.cancel();
-    await server.close();
+    await serverDone.future.timeout(const Duration(seconds: 5));
+    await serverSubscription.cancel().timeout(const Duration(seconds: 5));
+    await server.close().timeout(const Duration(seconds: 5));
   });
 
   test('validates frames before sending', () {
