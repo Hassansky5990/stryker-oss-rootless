@@ -13,8 +13,7 @@ void main() {
     final received = <Map<String, dynamic>>[];
     final serverDone = Completer<void>();
 
-    final serverTask = () async {
-      final socket = await server.first;
+    final serverSubscription = server.listen((socket) {
       socket
           .cast<List<int>>()
           .transform(utf8.decoder)
@@ -54,7 +53,7 @@ void main() {
           if (!serverDone.isCompleted) serverDone.complete();
         },
       );
-    }();
+    });
 
     final client = SensorClient();
     final events = <SensorEvent>[];
@@ -84,8 +83,8 @@ void main() {
     await subscription.cancel();
     client.dispose();
     await serverDone.future;
+    await serverSubscription.cancel();
     await server.close();
-    await serverTask;
   });
 
   test('validates frames before sending', () {

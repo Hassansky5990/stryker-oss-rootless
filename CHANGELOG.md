@@ -12,7 +12,9 @@ project uses [Semantic Versioning](https://semver.org/).
 - Onboarding with authorization acknowledgment.
 - Dashboard with device capabilities, storage, engine availability and recent activity.
 - Module catalog: device audit, host discovery, TCP port scanner, HTTP inspector,
-  workspace audit and terminal.
+  workspace audit, terminal and remote Wi-Fi sensor.
+- Remote Wi-Fi sensor: monitor-mode capture and frame injection through a
+  companion Linux agent (`tools/wifi_sensor`), keeping the phone rootless.
 - Android platform bridge (`MethodChannel` + `EventChannel`) with:
   - app sandbox engine (allowlisted binaries, no shell),
   - optional proot and QEMU engines when user-provided files exist,

@@ -45,9 +45,9 @@ class SensorClient {
           handshake.completeError(SensorException(event.message));
         }
       },
-      onError: (Object _) {
+      onError: (Object error) {
         if (!handshake.isCompleted) {
-          handshake.completeError(const SensorException('The sensor connection failed'));
+          handshake.completeError(SensorException('The sensor connection failed: $error'));
         }
       },
       onDone: () {
