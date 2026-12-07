@@ -113,17 +113,17 @@ class SensorClient {
     _closing = true;
     final socket = _socket;
     _socket = null;
+    socket?.destroy();
     await _lines?.cancel();
     _lines = null;
-    socket?.destroy();
   }
 
   void dispose() {
     _closing = true;
-    _lines?.cancel();
-    _lines = null;
     _socket?.destroy();
     _socket = null;
+    _lines?.cancel();
+    _lines = null;
     _events.close();
   }
 

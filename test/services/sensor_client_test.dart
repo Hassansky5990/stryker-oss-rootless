@@ -11,8 +11,6 @@ void main() {
   test('connects, authenticates and exchanges frames and commands', () async {
     final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     final received = <Map<String, dynamic>>[];
-    final serverDone = Completer<void>();
-
     final serverSubscription = server.listen((socket) {
       socket
           .cast<List<int>>()
@@ -50,7 +48,6 @@ void main() {
         },
         onDone: () {
           socket.close();
-          if (!serverDone.isCompleted) serverDone.complete();
         },
       );
     });
@@ -58,9 +55,17 @@ void main() {
     final client = SensorClient();
     final events = <SensorEvent>[];
     final subscription = client.events.listen(events.add);
-    final capabilities = await client.connect(
-      SensorEndpoint(host: '127.0.0.1', port: server.port, token: 'a' * 16),
-    ).timeout(const Duration(seconds: 5));
+    addTearDown(() {
+      client.dispose();
+      subscription.cancel();
+      serverSubscription.cancel();
+      server.close();
+    });
+
+    final capabilities = await _step(
+      'connect',
+      client.connect(SensorEndpoint(host: '127.0.0.1', port: server.port, token: 'a' * 16)),
+    );
 
     expect(capabilities.interfaceName, 'wlan1');
     expect(capabilities.monitor, isTrue);
@@ -71,22 +76,16 @@ void main() {
     await _settle();
     expect(events.whereType<SensorFrameEvent>(), hasLength(1));
 
-    await client
-        .inject(frameHex: '4000 0000 ffff ffff ffff', count: 2, channel: 6)
-        .timeout(const Duration(seconds: 5));
+    await _step(
+      'inject',
+      client.inject(frameHex: '4000 0000 ffff ffff ffff', count: 2, channel: 6),
+    );
     await _settle();
     final inject = received.lastWhere((message) => message['type'] == 'inject');
     expect(inject['frame'], '40000000ffffffffffff');
     expect(inject['count'], 2);
     expect(inject['channel'], 6);
     expect(events.whereType<SensorInjectEvent>(), hasLength(1));
-
-    await client.disconnect().timeout(const Duration(seconds: 5));
-    await subscription.cancel().timeout(const Duration(seconds: 5));
-    client.dispose();
-    await serverDone.future.timeout(const Duration(seconds: 5));
-    await serverSubscription.cancel().timeout(const Duration(seconds: 5));
-    await server.close().timeout(const Duration(seconds: 5));
   });
 
   test('validates frames before sending', () {
@@ -112,5 +111,10 @@ void main() {
     await expectLater(client.ping(), throwsA(isA<SensorException>()));
   });
 }
+
+Future<T> _step<T>(String label, Future<T> future) => future.timeout(
+      const Duration(seconds: 5),
+      onTimeout: () => throw TimeoutException(label),
+    );
 
 Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 150));
