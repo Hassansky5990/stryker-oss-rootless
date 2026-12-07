@@ -1,0 +1,56 @@
+[
+  {
+    "id": "device-audit",
+    "title": "Device audit",
+    "description": "Inspect Android build properties, kernel ABI and runtime capabilities without elevated privileges.",
+    "category": "system",
+    "kind": "device_audit",
+    "risk": "low",
+    "targetRequired": false
+  },
+  {
+    "id": "host-discovery",
+    "title": "Host discovery",
+    "description": "Discover reachable IPv4 hosts on an authorized network with bounded ICMP and TCP probes.",
+    "category": "network",
+    "kind": "host_discovery",
+    "risk": "medium",
+    "targetRequired": true
+  },
+  {
+    "id": "port-scan",
+    "title": "TCP port scanner",
+    "description": "Check a bounded list of TCP ports on one authorized host and measure connection latency.",
+    "category": "network",
+    "kind": "port_scan",
+    "risk": "medium",
+    "targetRequired": true
+  },
+  {
+    "id": "web-inspector",
+    "title": "HTTP inspector",
+    "description": "Review response status, redirects and browser security headers for an authorized web endpoint.",
+    "category": "web",
+    "kind": "web_inspect",
+    "risk": "low",
+    "targetRequired": true
+  },
+  {
+    "id": "workspace-audit",
+    "title": "Workspace audit",
+    "description": "Review private workspace storage usage and mounted filesystem capacity with the sandbox engine.",
+    "category": "system",
+    "kind": "workspace_audit",
+    "risk": "low",
+    "targetRequired": false
+  },
+  {
+    "id": "terminal",
+    "title": "Rootless terminal",
+    "description": "Run allowlisted commands as the app user, or use your own proot environment when configured.",
+    "category": "system",
+    "kind": "terminal",
+    "risk": "medium",
+    "targetRequired": false
+  }
+]

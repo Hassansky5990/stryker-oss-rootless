@@ -1,0 +1,29 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+**/generated_plugin_registrant.*
+
+# Android
+android/.gradle/
+android/local.properties
+android/app/debug.keystore
+*.jks
+*.keystore
+android/key.properties
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Tests and coverage
+coverage/
+test/results/
+
+# Local runtime payloads are downloaded/installed by the user, never committed.
+runtime_payloads/

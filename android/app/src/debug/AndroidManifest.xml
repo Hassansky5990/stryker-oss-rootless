@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The debug and profile builds need internet access for the Flutter tooling. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>
