@@ -8,6 +8,10 @@ analyzer:
   errors:
     missing_required_param: error
     missing_return: error
+    # Flutter 3.50 deprecates package:flutter/material.dart in favour of the
+    # separate material_ui package. We keep material.dart so the app still
+    # builds on Flutter 3.27+.
+    deprecated_member_use: ignore
     todo: ignore
 
 linter:

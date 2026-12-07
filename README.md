@@ -26,20 +26,24 @@ no Magisk/KernelSU dependency, no privileged helper and no hidden shell.
 | **HTTP inspector** | Passive GET request that reviews status, redirects and common browser security headers. |
 | **Workspace audit** | Prepares/resets the app-private workspace and runs `du` through the sandbox engine. |
 | **Terminal** | Runs allowlisted system binaries or your own files in the private workspace. Supports an optional proot userland. |
+| **Remote Wi-Fi sensor** | Connects to a companion Linux agent for monitor-mode capture and frame injection. The phone stays rootless; the radio lives on the sensor. |
 
 Each operation is saved locally in history (optional) and can be reviewed later.
 
-## What it deliberately does **not** do
+## What the phone itself does **not** do
 
-These features need privileged kernel access, so they are out of scope:
+These features need privileged kernel access on the phone, so the app never
+pretends to do them locally:
 
-- Wi-Fi monitor mode, packet injection, deauthentication or handshake capture
+- Wi-Fi monitor mode, packet injection or channel control on the phone's own radio
 - USB HID / gadget attacks
 - Raw sockets, ARP spoofing or packet crafting
 - Anything that requires `su`
 
-The app is honest about this: no module pretends to be more capable than the
-Android sandbox allows.
+Monitor mode and injection *are* available through the **Remote Wi-Fi sensor**
+module when you run the companion agent on a Linux machine with a suitable
+adapter. See [docs/radio.md](docs/radio.md) and
+[tools/wifi_sensor](tools/wifi_sensor/README.md).
 
 ## Engines
 
