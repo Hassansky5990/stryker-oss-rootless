@@ -50,8 +50,11 @@ class WebInspectorClient {
         for (final entry in lastResponse.headers.entries) entry.key.toLowerCase(): entry.value,
       };
       final findings = <WebHeaderFinding>[
-        _headerFinding('Strict-Transport-Security', headers['strict-transport-security'],
-            isHttp: url.scheme == 'http'),
+        _headerFinding(
+          'Strict-Transport-Security',
+          headers['strict-transport-security'],
+          isHttp: url.scheme == 'http',
+        ),
         _headerFinding('X-Content-Type-Options', headers['x-content-type-options']),
         _headerFinding('X-Frame-Options', headers['x-frame-options']),
         _headerFinding('Referrer-Policy', headers['referrer-policy']),

@@ -9,4 +9,5 @@ IconData moduleIcon(ModuleKind kind) => switch (kind) {
       ModuleKind.webInspect => Icons.language,
       ModuleKind.workspaceAudit => Icons.folder_open,
       ModuleKind.terminal => Icons.terminal,
+      ModuleKind.remoteSensor => Icons.sensors,
     };
