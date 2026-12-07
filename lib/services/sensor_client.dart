@@ -34,7 +34,7 @@ class SensorClient {
     _socket = socket;
 
     final handshake = Completer<SensorCapabilities>();
-    _lines = _readLines(socket.cast<List<int>>()).listen(
+    _lines = _readLines(socket).listen(
       (line) {
         final event = parseSensorEvent(line);
         if (event == null) return;
@@ -137,7 +137,7 @@ class SensorClient {
   Stream<String> _readLines(Stream<List<int>> source) async* {
     final buffer = StringBuffer();
     var length = 0;
-    await for (final chunk in source.transform(utf8.decoder)) {
+    await for (final chunk in source.cast<List<int>>().transform(utf8.decoder)) {
       for (final rune in chunk.runes) {
         final char = String.fromCharCode(rune);
         if (char == '\n') {
