@@ -9,6 +9,7 @@ import '../widgets/module_icon.dart';
 import 'modules/device_audit_view.dart';
 import 'modules/host_discovery_view.dart';
 import 'modules/port_scan_view.dart';
+import 'modules/remote_sensor_view.dart';
 import 'modules/terminal_view.dart';
 import 'modules/web_inspect_view.dart';
 import 'modules/workspace_audit_view.dart';
@@ -74,6 +75,7 @@ class ModuleScreen extends ConsumerWidget {
                 ModuleKind.webInspect => const WebInspectView(),
                 ModuleKind.workspaceAudit => const WorkspaceAuditView(),
                 ModuleKind.terminal => const TerminalView(),
+                ModuleKind.remoteSensor => const RemoteSensorView(),
               },
             ],
           );

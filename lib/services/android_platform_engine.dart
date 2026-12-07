@@ -47,7 +47,7 @@ class AndroidPlatformEngine implements PlatformEngineClient {
       if (status is int) exitCode = status;
     }
 
-    final subscription = EventChannel(_eventChannel).receiveBroadcastStream().listen((event) {
+    final subscription = const EventChannel(_eventChannel).receiveBroadcastStream().listen((event) {
       if (event is Map) handle(event);
     });
     try {
@@ -87,7 +87,7 @@ class AndroidPlatformEngine implements PlatformEngineClient {
   @override
   Future<List<DiscoveredHost>> discoverHosts(String cidr, int timeoutMs) async {
     if (validateCidr(cidr) != null) {
-      throw InvalidInputException('Enter a valid IPv4 CIDR range');
+      throw const InvalidInputException('Enter a valid IPv4 CIDR range');
     }
     final result = await _invoke<Map<dynamic, dynamic>>('discoverHosts', {
       'cidr': cidr.trim(),
@@ -95,13 +95,13 @@ class AndroidPlatformEngine implements PlatformEngineClient {
     });
     return (result['hosts'] as List? ?? const [])
         .whereType<Map<dynamic, dynamic>>()
-        .map(DiscoveredHost.fromJson)
+        .map<DiscoveredHost>((host) => DiscoveredHost.fromJson(host.cast<String, Object?>()))
         .toList();
   }
 
   @override
   Future<List<PortProbeResult>> probePorts(String host, List<int> ports, int timeoutMs) async {
-    if (validateHost(host) != null) throw InvalidInputException('Enter a valid host');
+    if (validateHost(host) != null) throw const InvalidInputException('Enter a valid host');
     if (ports.isEmpty || ports.length > 100) throw const InvalidInputException('Provide 1–100 ports');
     final result = await _invoke<Map<dynamic, dynamic>>('probePorts', {
       'host': host.trim(),
@@ -110,7 +110,7 @@ class AndroidPlatformEngine implements PlatformEngineClient {
     });
     return (result['results'] as List? ?? const [])
         .whereType<Map<dynamic, dynamic>>()
-        .map(PortProbeResult.fromJson)
+        .map<PortProbeResult>((probe) => PortProbeResult.fromJson(probe.cast<String, Object?>()))
         .toList();
   }
 

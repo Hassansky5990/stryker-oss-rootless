@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,8 +13,10 @@ import '../models/engine_capability.dart';
 import '../models/engine_id.dart';
 import '../models/execution.dart';
 import '../models/module_definition.dart';
+import '../models/sensor.dart';
 import '../services/android_platform_engine.dart';
 import '../services/platform_engine_client.dart';
+import '../services/sensor_client.dart';
 import '../services/web_inspector_client.dart';
 
 final sharedPreferencesProvider = Provider<SharedPreferences>(
@@ -173,5 +177,160 @@ class ExecutionController extends Notifier<ExecutionState> {
     _activeId = null;
     await ref.read(engineClientProvider).stopExecution(id);
     state = state.copyWith(status: ExecutionStatus.cancelled);
+  }
+}
+
+final sensorControllerProvider =
+    NotifierProvider<SensorController, SensorState>(SensorController.new);
+
+class SensorController extends Notifier<SensorState> {
+  SensorClient? _client;
+  StreamSubscription<SensorEvent>? _subscription;
+
+  @override
+  SensorState build() {
+    ref.onDispose(() {
+      _subscription?.cancel();
+      _client?.dispose();
+    });
+    return const SensorState();
+  }
+
+  Future<void> connect(SensorEndpoint endpoint) async {
+    if (state.connection == SensorConnection.connecting) return;
+    await _teardown();
+    state = const SensorState(connection: SensorConnection.connecting);
+    final client = SensorClient();
+    _client = client;
+    _subscription = client.events.listen(_onEvent);
+    try {
+      final capabilities = await client.connect(endpoint);
+      state = state.copyWith(
+        connection: SensorConnection.connected,
+        endpoint: endpoint,
+        capabilities: capabilities,
+        clearError: true,
+        log: _log(state.log, 'Connected to ${endpoint.display}'),
+      );
+    } on SensorException catch (error) {
+      state = state.copyWith(
+        connection: SensorConnection.disconnected,
+        error: error.message,
+        log: _log(state.log, 'Connection failed: ${error.message}'),
+      );
+      await _teardown();
+    } catch (_) {
+      state = state.copyWith(
+        connection: SensorConnection.disconnected,
+        error: 'Could not reach the sensor at ${endpoint.display}',
+        log: _log(state.log, 'Connection failed'),
+      );
+      await _teardown();
+    }
+  }
+
+  Future<void> disconnect() async {
+    await _client?.disconnect();
+    await _teardown();
+    state = state.copyWith(connection: SensorConnection.disconnected, monitorActive: false);
+  }
+
+  Future<void> startMonitor({String? interfaceName, int? channel}) async {
+    final ok = await _command((client) => client.startMonitor(interfaceName: interfaceName, channel: channel));
+    if (!ok) return;
+    state = state.copyWith(
+      monitorActive: true,
+      channel: channel ?? state.channel,
+      log: _log(state.log, 'Requested monitor mode${channel == null ? '' : ' on channel $channel'}'),
+    );
+  }
+
+  Future<void> stopMonitor() async {
+    final ok = await _command((client) => client.stopMonitor());
+    if (!ok) return;
+    state = state.copyWith(
+      monitorActive: false,
+      log: _log(state.log, 'Requested monitor mode stop'),
+    );
+  }
+
+  Future<void> setChannel(int channel) async {
+    final ok = await _command((client) => client.setChannel(channel));
+    if (!ok) return;
+    state = state.copyWith(channel: channel, log: _log(state.log, 'Requested channel $channel'));
+  }
+
+  Future<void> inject({required String frameHex, int count = 1, int? channel}) async {
+    final ok = await _command((client) => client.inject(frameHex: frameHex, count: count, channel: channel));
+    if (!ok) return;
+    state = state.copyWith(log: _log(state.log, 'Injected $count frame(s)'));
+  }
+
+  Future<void> ping() => _command((client) => client.ping());
+
+  Future<bool> _command(Future<void> Function(SensorClient client) action) async {
+    final client = _client;
+    if (client == null || !state.isConnected) {
+      state = state.copyWith(error: 'Connect to a sensor first');
+      return false;
+    }
+    try {
+      await action(client);
+      state = state.copyWith(clearError: true);
+      return true;
+    } on AppException catch (error) {
+      state = state.copyWith(error: error.message, log: _log(state.log, error.message));
+      return false;
+    } catch (_) {
+      state = state.copyWith(error: 'The sensor command failed');
+      return false;
+    }
+  }
+
+  void _onEvent(SensorEvent event) {
+    if (event is SensorHello) {
+      state = state.copyWith(capabilities: event.capabilities);
+    } else if (event is SensorFrameEvent) {
+      final frames = [...state.frames, event.frame];
+      state = state.copyWith(
+        frames: frames.length > 500 ? frames.sublist(frames.length - 500) : frames,
+      );
+    } else if (event is SensorStatusEvent) {
+      state = state.copyWith(
+        log: _log(state.log, event.message),
+        monitorActive: event.monitorActive ?? state.monitorActive,
+        channel: event.channel ?? state.channel,
+      );
+    } else if (event is SensorErrorEvent) {
+      state = state.copyWith(
+        error: event.message,
+        log: _log(state.log, 'Sensor error: ${event.message}'),
+      );
+    } else if (event is SensorInjectEvent) {
+      state = state.copyWith(log: _log(state.log, 'Sensor injected ${event.count} frame(s)'));
+    } else if (event is SensorPongEvent) {
+      state = state.copyWith(log: _log(state.log, 'pong'));
+    } else if (event is SensorDisconnectedEvent) {
+      state = state.copyWith(
+        connection: SensorConnection.disconnected,
+        monitorActive: false,
+        log: _log(state.log, 'Sensor disconnected'),
+      );
+    }
+  }
+
+  Future<void> _teardown() async {
+    await _subscription?.cancel();
+    _subscription = null;
+    _client?.dispose();
+    _client = null;
+  }
+
+  List<String> _log(List<String> existing, String message) {
+    final now = DateTime.now();
+    final stamp = '${now.hour.toString().padLeft(2, '0')}:'
+        '${now.minute.toString().padLeft(2, '0')}:'
+        '${now.second.toString().padLeft(2, '0')}';
+    return [...existing, '$stamp  $message'].take(300).toList();
   }
 }

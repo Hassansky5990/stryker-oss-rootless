@@ -7,6 +7,7 @@ enum ModuleKind {
   webInspect,
   workspaceAudit,
   terminal,
+  remoteSensor,
 }
 
 enum ModuleRisk { low, medium }
@@ -27,6 +28,7 @@ extension ModuleKindX on ModuleKind {
         ModuleKind.webInspect => 'web_inspect',
         ModuleKind.workspaceAudit => 'workspace_audit',
         ModuleKind.terminal => 'terminal',
+        ModuleKind.remoteSensor => 'remote_sensor',
       };
 
   static ModuleKind fromWire(String value) => ModuleKind.values.firstWhere(
