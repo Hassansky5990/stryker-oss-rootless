@@ -25,8 +25,6 @@ android {
         release {
             // Replace with your own signing config before publishing.
             signingConfig = signingConfigs.debug
-            isMinifyEnabled = false
-            isShrinkResources = false
         }
     }
 
