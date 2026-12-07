@@ -6,13 +6,15 @@ import 'package:stryker_rootless/models/sensor.dart';
 void main() {
   group('parseSensorEvent', () {
     test('parses a hello', () {
-      final event = parseSensorEvent(jsonEncode({
-        'type': 'hello_ok',
-        'iface': 'wlan1',
-        'monitor': true,
-        'injection': true,
-        'channels': [1, 6, 11, 999],
-      }));
+      final event = parseSensorEvent(
+        jsonEncode({
+          'type': 'hello_ok',
+          'iface': 'wlan1',
+          'monitor': true,
+          'injection': true,
+          'channels': [1, 6, 11, 999],
+        }),
+      );
       expect(event, isA<SensorHello>());
       final hello = event! as SensorHello;
       expect(hello.capabilities.interfaceName, 'wlan1');
@@ -21,13 +23,15 @@ void main() {
     });
 
     test('parses a frame', () {
-      final event = parseSensorEvent(jsonEncode({
-        'type': 'frame',
-        'channel': 6,
-        'rssi': -42,
-        'len': 24,
-        'data': '80000000ffffffffffff00112233445566778899aabb0000',
-      }));
+      final event = parseSensorEvent(
+        jsonEncode({
+          'type': 'frame',
+          'channel': 6,
+          'rssi': -42,
+          'len': 24,
+          'data': '80000000ffffffffffff00112233445566778899aabb0000',
+        }),
+      );
       expect(event, isA<SensorFrameEvent>());
       final frame = (event! as SensorFrameEvent).frame;
       expect(frame.channel, 6);

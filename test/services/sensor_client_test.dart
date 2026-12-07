@@ -19,33 +19,41 @@ void main() {
           .cast<List<int>>()
           .transform(utf8.decoder)
           .transform(const LineSplitter())
-          .listen((line) {
-        final message = jsonDecode(line) as Map<String, dynamic>;
-        received.add(message);
-        if (message['type'] == 'hello') {
-          socket.writeln(jsonEncode({
-            'type': 'hello_ok',
-            'iface': 'wlan1',
-            'monitor': true,
-            'injection': true,
-            'channels': [1, 6, 11],
-          }));
-          socket.writeln(jsonEncode({
-            'type': 'frame',
-            'channel': 6,
-            'rssi': -42,
-            'len': 24,
-            'data': '80000000ffffffffffff00112233445566778899aabb0000',
-          }));
-          socket.flush();
-        }
-        if (message['type'] == 'inject') {
-          socket.writeln(jsonEncode({'type': 'inject_ok', 'count': message['count']}));
-          socket.flush();
-        }
-      }, onDone: () {
-        if (!serverDone.isCompleted) serverDone.complete();
-      });
+          .listen(
+        (line) {
+          final message = jsonDecode(line) as Map<String, dynamic>;
+          received.add(message);
+          if (message['type'] == 'hello') {
+            socket.writeln(
+              jsonEncode({
+                'type': 'hello_ok',
+                'iface': 'wlan1',
+                'monitor': true,
+                'injection': true,
+                'channels': [1, 6, 11],
+              }),
+            );
+            socket.writeln(
+              jsonEncode({
+                'type': 'frame',
+                'channel': 6,
+                'rssi': -42,
+                'len': 24,
+                'data': '80000000ffffffffffff00112233445566778899aabb0000',
+              }),
+            );
+            socket.flush();
+          }
+          if (message['type'] == 'inject') {
+            socket.writeln(jsonEncode({'type': 'inject_ok', 'count': message['count']}));
+            socket.flush();
+          }
+        },
+        onDone: () {
+          socket.close();
+          if (!serverDone.isCompleted) serverDone.complete();
+        },
+      );
     }();
 
     final client = SensorClient();
