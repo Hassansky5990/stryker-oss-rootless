@@ -34,7 +34,7 @@ class SensorClient {
     _socket = socket;
 
     final handshake = Completer<SensorCapabilities>();
-    _lines = _readLines(socket).listen(
+    _lines = _readLines(socket.cast<List<int>>()).listen(
       (line) {
         final event = parseSensorEvent(line);
         if (event == null) return;
