@@ -1,5 +1,7 @@
 # Stryker Rootless
 
+[![CI](https://github.com/Hassansky5990/stryker-oss-rootless/actions/workflows/ci.yml/badge.svg)](https://github.com/Hassansky5990/stryker-oss-rootless/actions/workflows/ci.yml)
+
 **A rootless, mobile-first security toolkit for authorized testing.**
 
 Stryker Rootless is an unofficial, independent Flutter app inspired by
@@ -114,6 +116,9 @@ flutter build apk --release
 ```
 
 The APK is written to `build/app/outputs/flutter-apk/`.
+
+Every green CI run also publishes the debug APK as the
+`stryker-rootless-debug-apk` artifact on the Actions run page.
 
 ## Testing
 
