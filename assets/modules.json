@@ -52,5 +52,14 @@
     "kind": "terminal",
     "risk": "medium",
     "targetRequired": false
+  },
+  {
+    "id": "remote-sensor",
+    "title": "Remote Wi-Fi sensor",
+    "description": "Pair with an external Linux sensor for monitor-mode capture and frame injection. The phone stays rootless.",
+    "category": "network",
+    "kind": "remote_sensor",
+    "risk": "medium",
+    "targetRequired": true
   }
 ]

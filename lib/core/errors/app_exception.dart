@@ -9,19 +9,21 @@ sealed class AppException implements Exception {
 }
 
 class InvalidInputException extends AppException {
-  const InvalidInputException(super.message)
-      : super('INVALID_ARGUMENT');
+  const InvalidInputException(String message) : super('INVALID_ARGUMENT', message);
 }
 
 class EngineUnavailableException extends AppException {
-  const EngineUnavailableException(super.message)
-      : super('UNAVAILABLE');
+  const EngineUnavailableException(String message) : super('UNAVAILABLE', message);
 }
 
 class OperationFailedException extends AppException {
-  const OperationFailedException(super.message) : super('FAILED');
+  const OperationFailedException(String message) : super('FAILED', message);
 }
 
 class OperationTimeoutException extends AppException {
-  const OperationTimeoutException(super.message) : super('TIMEOUT');
+  const OperationTimeoutException(String message) : super('TIMEOUT', message);
+}
+
+class SensorException extends AppException {
+  const SensorException(String message) : super('SENSOR', message);
 }
